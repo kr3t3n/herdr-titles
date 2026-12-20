@@ -136,7 +136,7 @@ def tabs(data):
         p=max(panes,key=lambda x:(bool(agent_name(x)),bool(x.get('focused'))))
         yield t,p
 
-# Claude Code and Codex use paired glyphs from icon_font.py. Other private-use glyphs use Omarchy.
+# Prefer installed, locally generated glyphs. Old clients can keep the Omarchy fallback.
 ICONS = {
     'pi': '\ue901', 'opencode': '\ue902', 'omp': '\ue903', 'grok': '\ue904',
     'codex': '\uf8b2\uf8b3', 'lmstudio': '\ue906', 'ollama': '\ue907', 't3code': '\ue908',
@@ -146,7 +146,9 @@ ICONS = {
     'kilo': '\ue917', 'devin': '\ue918', 'amp': '\ue919', 'antigravity': '\ue91c',
     'kimi': '\ue91d', 'crush': '\ue91e', 'gemini': '✦', 'copilot': '◉',
 }
-ALIASES = {'claudecode':'claude', 'anthropic':'claude', 'openaicodex':'codex',
+ICONS.update(read(Path(__file__).with_name('icons.json')))
+ALIASES = {'dsh':'deepseek','deepseekharness':'deepseek','mcode':'minimax',
+           'minimaxcode':'minimax','musecode':'muse','agy':'antigravity','claudecode':'claude', 'anthropic':'claude', 'openaicodex':'codex',
            'openai':'codex', 'grokbuild':'grok', 'xai':'grok', 'cursoragent':'cursor',
            'githubcopilot':'copilot', 'picode':'pi', 'picodingagent':'pi',
            'ohmypi':'omp', 'kilocode':'kilo', 'kimicode':'kimi', 'qwencode':'qwen'}

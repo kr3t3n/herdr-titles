@@ -101,7 +101,7 @@ class TestTitles(unittest.TestCase):
     def test_font_checksum_and_mapping(self):
         import icon_font
         self.assertEqual(icon_font.checksum(icon_font.build()),0xb1b0afba)
-        self.assertEqual(t.ICONS['claude']+t.ICONS['codex'],
+        self.assertEqual(icon_font.pair(0)+icon_font.pair(1),
                          ''.join(chr(icon_font.FIRST+i) for i in range(4)))
     def test_plain_switch_preserves_title(self):
         initial=t.plan(self.tab,dict(agent='codex'),None,[])
@@ -111,3 +111,24 @@ class TestTitles(unittest.TestCase):
         (t.ROOT/'plain').unlink()
         restored=t.plan(dict(self.tab,label=plain['label']),dict(agent='codex'),plain,[])
         self.assertEqual(restored['label'],initial['label'])
+    def test_all_svg_pairs(self):
+        import icon_font as font
+        pairs=list(font.artwork())
+        self.assertEqual(len(pairs),len(font.AGENTS))
+        for name,halves in zip(font.AGENTS,pairs):
+            if name in ('codex','grok','pi','opencode','claude'):
+                self.assertTrue(all(halves),name)
+            for paths in halves:
+                for contour in paths:
+                    for x,y in contour:
+                        self.assertTrue(0<=x<=8 and 0<=y<=14,(name,x,y))
+        self.assertEqual(len(set(''.join(font.pair(i) for i in range(len(pairs))))),len(pairs)*2)
+
+    def test_upgrade_saved_prefix(self):
+        import icon_font
+        for index,agent in enumerate(icon_font.AGENTS[:5]):
+            previous=t.prefix(agent)
+            rec=dict(label=previous+'My tab',prefix=previous,agent=agent,sid='',next=0)
+            with patch.dict(t.ICONS,{agent:icon_font.pair(index)}):
+                result=t.plan(dict(self.tab,label=rec['label']),dict(agent=agent),rec,[])
+                self.assertEqual(result['label'],icon_font.pair(index)+' My tab')

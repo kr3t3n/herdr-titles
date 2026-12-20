@@ -6,8 +6,8 @@ log="$config/herdr/herdr-server.log"
 font_file="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/HerdrAppIcons.ttf"
 [[ -r "$font_file" ]] || { echo "Run ./install.sh --foot first." >&2; exit 1; }
 foot --check-config
-for code in f8b0 f8b1 f8b2 f8b3; do
-  [[ $(fc-match -f '%{family}' "Herdr App Icons:charset=$code") == 'Herdr App Icons' ]] ||
+for code in e959 e95a e95b e95c e95d e95e e95f e960 e961 e962; do
+  [[ $(fc-list -f "%{family}" ":family=Herdr App Icons:charset=$code") == *"Herdr App Icons"* ]] ||
     { echo "Fontconfig could not find icon $code." >&2; exit 1; }
 done
 # Only the newly created, independent Foot process gets a clean terminal environment.

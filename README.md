@@ -7,6 +7,7 @@ or conversation topic. Supports Codex, Claude Code and Grok.
 
 - Herdr with the snapshot and tab rename commands (developed against 0.9.5)
 - Python 3.10+, Bash and systemd user services
+- Fontconfig, librsvg (including `rsvg-convert`) and the installed Omarchy Papercraft SVG templates
 - For AI titles, Omarchy’s agent account helpers and a signed-in provider CLI
 
 ## Privacy and usage
@@ -38,21 +39,38 @@ Avoid running another tab title manager alongside it.
 
 ## Agent icons
 
-Claude Code shows a pixel mascot and Codex shows a cloud with a terminal
-prompt. The installer generates a two-cell monochrome icon font locally
-with Python and registers it using Fontconfig. The other agent icons use
-Omarchy's font, including Grok, Pi, Oh My Pi, OpenCode, Cursor, Hermes, Kimi
-and Qwen. A diamond marks unrecognised agents. The icon follows the active
-agent CLI even when a different model generates the title. Manual names
-remain untouched.
+The installer converts up to 19 Omarchy Papercraft SVG templates into
+a monochrome TrueType font. It reads the installed artwork in
+`/usr/share/omarchy/icons/papercraft/`. It also builds the Claude Code
+mascot using a block outline based on the CLI greeting. Each icon spans
+two terminal cells. Codex uses the cloud and terminal prompt. The prompt
+cutouts are slightly enlarged for readability. Manual tab names stay intact.
 
-For Foot, run `./install.sh --foot` and reopen the terminal window. This
-backs up a regular `foot.ini` with an existing `font=` line, appends missing
-fallback fonts and validates the result. The regular installer also installs
-the icon font. Other terminals may require explicitly listing `omarchy`
-and `Herdr App Icons` as fallbacks. To undo the Foot change, remove the
-added font names from the font line. Uninstalling removes the generated
-font and leaves terminal settings alone.
+The converter requires the Codex, Grok, Pi and OpenCode templates. The
+remaining templates are optional. Other agents use the original Omarchy
+font or a generic symbol. This repository does not bundle third-party
+SVGs or generated fonts.
+
+### Foot setup and upgrades
+
+Run these commands from the clone with the default Herdr session running.
+
+```bash
+./install.sh --foot && ./open-icons.sh
+```
+
+The installer backs up a regular `foot.ini` before changing its existing
+`font=` line, then registers the generated font and starts the title service.
+The launcher opens a fresh client so the new font is loaded. Existing
+windows can show missing glyphs until reopened. You can keep working in
+the new client and detach the old one.
+
+The default targets 8-pixel-wide cells. For other cell widths set
+`HERDR_ICON_CELL_WIDTH` to the width in pixels when running the installer.
+Other terminals may require explicitly listing `omarchy` and
+`Herdr App Icons` as fallback fonts. Uninstalling removes the generated
+font and leaves terminal settings alone. Remove appended font names from
+the Foot configuration to undo the fallback change.
 
 ## How it works
 
