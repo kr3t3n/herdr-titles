@@ -16,12 +16,12 @@ class TestTitles(unittest.TestCase):
         with patch.object(t,'context',return_value=('Chair shopping',['hi'])) as ctx, patch.object(t,'ask',return_value='Herdr tabs') as ask:
             rec=t.plan(self.tab,self.pane,None,['fake'])
             self.tab['label']=rec['label']
-            self.assertEqual(rec['label'],'Chair shopping')
+            self.assertEqual(rec['label'],'\ue905 Chair shopping')
             ctx.return_value=('Chair shopping',['title']*9)
             self.assertIsNone(t.plan(self.tab,self.pane,rec,['fake']))
             ask.assert_not_called()
             ctx.return_value=('Chair shopping',['title']*10)
-            self.assertEqual(t.plan(self.tab,self.pane,rec,['fake'])['label'],'Herdr tabs')
+            self.assertEqual(t.plan(self.tab,self.pane,rec,['fake'])['label'],'\ue905 Herdr tabs')
             ask.assert_called_once()
     def test_keep(self):
         with patch.object(t,'ask',return_value='KEEP'):
@@ -44,7 +44,7 @@ class TestTitles(unittest.TestCase):
     def test_real_command_format(self):
         with tempfile.TemporaryDirectory() as d, patch.object(t,'STATE',Path(d)/'state'), patch.object(t,'snapshot',return_value=self.data), patch.object(t,'context',return_value=('Title',[])),patch.object(t,'run') as run:
             t.tick({'checked':t.time.time(),'models':[]})
-            run.assert_called_once_with(['herdr','tab','rename','w1:tA','Title'])
+            run.assert_called_once_with(['herdr','tab','rename','w1:tA','\ue905 Title'])
     def test_history(self):
         with tempfile.TemporaryDirectory() as d, patch.object(t,'home',return_value=Path(d)):
             for a,k,m in [('codex','session_id','text'),('claude','sessionId','display'),('grok','session_id','prompt')]:
@@ -57,4 +57,29 @@ class TestTitles(unittest.TestCase):
             self.assertEqual(t.discover(),(['grok-4.7','grok-4.6'],['grok-4.8']))
     def test_greeting(self):
         with patch.object(t,'context',return_value=('', ['Hi!'])):
-            self.assertIsNone(t.plan(self.tab,self.pane,None,[]))
+            self.assertEqual(t.plan(self.tab,self.pane,None,[])["label"], t.prefix("codex")+"Work")
+    def test_agent_icons(self):
+        for name,icon in [('Pi','\ue901'),('OpenCode','\ue902'),('Grok','\ue904'),
+                          ('Claude Code','\ue90e'),('Codex','\ue905'),('Cursor','\ue90d')]:
+            p=dict(agent=name,terminal_title_stripped='Topic')
+            rec=t.plan(self.tab,p,None,[])
+            self.assertTrue(rec['label'].startswith(icon+' '))
+            self.assertIsNone(t.plan(dict(self.tab,label=rec['label']),p,rec,[]))
+    def test_stop_and_switch(self):
+        rec=t.plan(self.tab,dict(agent='pi'),None,[])
+        win=dict(self.tab,label=rec['label'])
+        nxt=t.plan(win,dict(agent='opencode',terminal_title_stripped='Example'),rec,[])
+        self.assertEqual(nxt['label'],'\ue902 Example')
+        shell=t.plan(dict(win,label=nxt['label']),dict(cwd='/project'),nxt,[])
+        self.assertEqual(shell['label'],'project')
+    def test_manual_after_prefix(self):
+        rec=t.plan(self.tab,dict(agent='pi'),None,[])
+        self.assertIsNone(t.plan(dict(self.tab,label='Pinned'),dict(agent='pi'),rec,[]))
+    def test_split(self):
+        self.data['panes']=[dict(tab_id='w1:tA',focused=True),dict(tab_id='w1:tA',display_agent='Pi')]
+        self.assertEqual(t.agent_name(next(t.tabs(self.data))[1]),'pi')
+    def test_migrate_existing_title(self):
+        old=dict(label='Existing topic',sid='12345678',next=10,native=True)
+        with patch.object(t,'context',return_value=('Existing topic',['hi'])):
+            rec=t.plan(dict(self.tab,label=old['label']),self.pane,old,[])
+            self.assertEqual(rec['label'],'\ue905 Existing topic')

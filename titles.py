@@ -133,13 +133,72 @@ def tabs(data):
     for t in data['tabs']:
         panes=[p for p in data['panes'] if p['tab_id']==t['tab_id']]
         if not panes: continue
-        p=max(panes,key=lambda x:(bool(x.get('agent_session')),bool(x.get('focused'))))
+        p=max(panes,key=lambda x:(bool(agent_name(x)),bool(x.get('focused'))))
         yield t,p
 
+# Private-use glyph names from the Omarchy font. No font files are bundled.
+ICONS = {
+    'pi': '\ue901', 'opencode': '\ue902', 'omp': '\ue903', 'grok': '\ue904',
+    'codex': '\ue905', 'lmstudio': '\ue906', 'ollama': '\ue907', 't3code': '\ue908',
+    'hermes': '\ue90a', 'perplexity': '\ue90b', 'openclaw': '\ue90c',
+    'cursor': '\ue90d', 'claude': '\ue90e', 'qwen': '\ue910', 'deepseek': '\ue911',
+    'minimax': '\ue912', 'goose': '\ue913', 'kiro': '\ue914', 'mistral': '\ue915',
+    'kilo': '\ue917', 'devin': '\ue918', 'amp': '\ue919', 'antigravity': '\ue91c',
+    'kimi': '\ue91d', 'crush': '\ue91e', 'gemini': '✦', 'copilot': '◉',
+}
+ALIASES = {'claudecode':'claude', 'anthropic':'claude', 'openaicodex':'codex',
+           'openai':'codex', 'grokbuild':'grok', 'xai':'grok', 'cursoragent':'cursor',
+           'githubcopilot':'copilot', 'picode':'pi', 'picodingagent':'pi',
+           'ohmypi':'omp', 'kilocode':'kilo', 'kimicode':'kimi', 'qwencode':'qwen'}
+
+def agent_name(p):
+    session = p.get('agent_session') or {}
+    for value in (p.get('agent'), session.get('agent'), p.get('display_agent')):
+        key = re.sub('[^a-z0-9]', '', (value or '').lower()).removesuffix('cli')
+        if key and key not in ('none','unknown','shell'):
+            return ALIASES.get(key, key)
+    return ''
+
+def prefix(agent):
+    if not agent: return ''
+    return ICONS.get(agent, '◇') + ' '
+
 def plan(t,p,prev,models):
+    agent = agent_name(p)
+    mark = prefix(agent)
+    label = t['label']
+    if prev and label and label != prev['label']: return None
+    if not label: prev = None
+    previous_mark = prev.get('prefix','') if prev else ''
+    body = label.removeprefix(previous_mark)
+    if prev and prev.get('agent',agent) != agent:
+        # A different CLI in this pane starts with a fresh title.
+        prev = None
+        body = 'agent' if agent else 'Shell'
+    plain = dict(t,label=body)
+    old = dict(prev,label=body) if prev else None
+    session = p.get('agent_session') or {}
+    cwd = Path(p.get('foreground_cwd') or p.get('cwd') or '/')
+    if not prev and body not in ('',cwd.name,'Shell',f"Tab {t['number']}"):
+        if not agent or body not in ('agent','Work'): return None
+    if agent and (not session or agent not in ('codex','claude','grok')):
+        rec = None
+    else:
+        rec = base_plan(plain,p,old,models,agent)
+    if rec is None:
+        if not agent: return None
+        if prev and previous_mark==mark:
+            if agent in ('claude','codex','grok'): return None
+            updated=clean(p.get('terminal_title_stripped') or '')
+            if not updated or updated==body: return None
+            old=None
+        name = clean(p.get('terminal_title_stripped') or '') if agent not in ('claude','codex','grok') else ''
+        rec = old or dict(label=name or (body if body not in ('agent','Shell','') else agent),sid='',next=0)
+    return dict(rec,agent=agent,prefix=mark,label=mark+rec['label'].removeprefix(mark))
+
+def base_plan(t,p,prev,models,agent):
     label=t['label']
     session=p.get('agent_session') or {}
-    agent=session.get('agent','').lower()
     sid=session.get('value','')
     cwd=Path(p.get('foreground_cwd') or p.get('cwd') or '/')
     if prev and label!=prev['label'] and label: return None
@@ -181,7 +240,7 @@ def tick(state,preview=False):
         if rec['label']!=t['label'] and rec['label']:
             # Recheck identity after a slow provider call, including manual title changes.
             if not any(a['tab_id']==key and a['label']==t['label'] and b['pane_id']==p['pane_id']
-                       and b.get('agent_session')==p.get('agent_session') for a,b in tabs(snapshot())): continue
+                       and agent_name(b)==agent_name(p) and b.get('agent_session')==p.get('agent_session') for a,b in tabs(snapshot())): continue
             run(['herdr','tab','rename',key,rec['label']])
         records[key]=rec
     if not preview:

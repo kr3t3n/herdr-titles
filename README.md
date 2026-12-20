@@ -36,6 +36,22 @@ The installer runs the tests and preview, copies the program to
 `~/.local/lib/herdr-titles/`, and enables a systemd user service.
 Avoid running another tab title manager alongside it.
 
+## Agent icons
+
+Managed tabs use the Omarchy font's agent glyphs for Codex, Claude, Grok, Pi,
+Oh My Pi, OpenCode, Cursor, Hermes, Kimi, Qwen and others. A diamond marks
+unrecognised agents. Icons identify the CLI, not the model selected inside it.
+Pi and OpenCode use the terminal title or a fallback label. Only Codex,
+Claude and Grok use the conversation history logic. Manually named tabs
+remain untouched.
+
+If the terminal shows missing or incorrect glyphs, place the `omarchy` font
+ahead of other fallback fonts. For Foot with a regular `foot.ini` and an
+existing `font=` line, use `./install.sh --foot` instead of `./install.sh`.
+It backs up the config, appends the fallback to the font list and validates
+the change. Restart Foot. To undo this optional change, remove the appended
+`,omarchy` from that line. Uninstalling the service leaves font settings alone.
+
 ## How it works
 
 This service uses Herdr's snapshot and rename commands. It checks every five seconds
