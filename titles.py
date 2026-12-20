@@ -161,6 +161,8 @@ def agent_name(p):
 
 def prefix(agent):
     if not agent: return ''
+    if (ROOT/'plain').is_file():
+        return '[' + {'claude':'Claude','codex':'Codex','opencode':'OpenCode'}.get(agent,agent.capitalize()) + '] '
     return ICONS.get(agent, '◇') + ' '
 
 def plan(t,p,prev,models):

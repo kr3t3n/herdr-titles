@@ -73,3 +73,16 @@ Only listed versions in discover() are selected. To review other versions run
 Check status with `systemctl --user status herdr-titles` and see logs with
 `journalctl --user -u herdr-titles -n 20`. Run `./install.sh --remove`
 to stop and remove the service. The state file stays in place for future use.
+
+### Squares in the tab bar
+
+If Foot was running before the icon font was installed, use
+`./open-icons.sh` from the repository on Omarchy. It opens a separate Foot
+window for the default persistent Herdr session, clears inherited Herdr
+markers in the launcher process and checks for a new connection in the
+server log. It leaves the original window open. A new tab in an existing
+window still uses the old font cache.
+
+For portable text prefixes like `[Codex]` and `[Claude]`, run
+`touch ~/.local/state/herdr-titles/plain` after installation. Remove that
+file to restore icons. Both changes take effect on the next polling cycle.

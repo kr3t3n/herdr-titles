@@ -5,6 +5,11 @@ import titles as t
 
 class TestTitles(unittest.TestCase):
     def setUp(self):
+        root=tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        patcher=patch.object(t,'ROOT',Path(root.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.tab=dict(label='Work',number=1,tab_id='w1:tA')
         self.pane=dict(cwd='/example/Work',pane_id='w1:pA',tab_id='w1:tA',
                        agent_session=dict(agent='codex',value='12345678'))
@@ -98,3 +103,11 @@ class TestTitles(unittest.TestCase):
         self.assertEqual(icon_font.checksum(icon_font.build()),0xb1b0afba)
         self.assertEqual(t.ICONS['claude']+t.ICONS['codex'],
                          ''.join(chr(icon_font.FIRST+i) for i in range(4)))
+    def test_plain_switch_preserves_title(self):
+        initial=t.plan(self.tab,dict(agent='codex'),None,[])
+        (t.ROOT/'plain').touch()
+        plain=t.plan(dict(self.tab,label=initial['label']),dict(agent='codex'),initial,[])
+        self.assertEqual(plain['label'],'[Codex] Work')
+        (t.ROOT/'plain').unlink()
+        restored=t.plan(dict(self.tab,label=plain['label']),dict(agent='codex'),plain,[])
+        self.assertEqual(restored['label'],initial['label'])
