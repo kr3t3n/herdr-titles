@@ -136,12 +136,12 @@ def tabs(data):
         p=max(panes,key=lambda x:(bool(agent_name(x)),bool(x.get('focused'))))
         yield t,p
 
-# Private-use glyph names from the Omarchy font. No font files are bundled.
+# Claude Code and Codex use paired glyphs from icon_font.py. Other private-use glyphs use Omarchy.
 ICONS = {
     'pi': '\ue901', 'opencode': '\ue902', 'omp': '\ue903', 'grok': '\ue904',
-    'codex': '\ue905', 'lmstudio': '\ue906', 'ollama': '\ue907', 't3code': '\ue908',
+    'codex': '\uf8b2\uf8b3', 'lmstudio': '\ue906', 'ollama': '\ue907', 't3code': '\ue908',
     'hermes': '\ue90a', 'perplexity': '\ue90b', 'openclaw': '\ue90c',
-    'cursor': '\ue90d', 'claude': '\ue90e', 'qwen': '\ue910', 'deepseek': '\ue911',
+    'cursor': '\ue90d', 'claude': '\uf8b0\uf8b1', 'qwen': '\ue910', 'deepseek': '\ue911',
     'minimax': '\ue912', 'goose': '\ue913', 'kiro': '\ue914', 'mistral': '\ue915',
     'kilo': '\ue917', 'devin': '\ue918', 'amp': '\ue919', 'antigravity': '\ue91c',
     'kimi': '\ue91d', 'crush': '\ue91e', 'gemini': '✦', 'copilot': '◉',

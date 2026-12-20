@@ -38,19 +38,21 @@ Avoid running another tab title manager alongside it.
 
 ## Agent icons
 
-Managed tabs use the Omarchy font's agent glyphs for Codex, Claude, Grok, Pi,
-Oh My Pi, OpenCode, Cursor, Hermes, Kimi, Qwen and others. A diamond marks
-unrecognised agents. Icons identify the CLI, not the model selected inside it.
-Pi and OpenCode use the terminal title or a fallback label. Only Codex,
-Claude and Grok use the conversation history logic. Manually named tabs
+Claude Code shows a pixel mascot and Codex shows a cloud with a terminal
+prompt. The installer generates a two-cell monochrome icon font locally
+with Python and registers it using Fontconfig. The other agent icons use
+Omarchy's font, including Grok, Pi, Oh My Pi, OpenCode, Cursor, Hermes, Kimi
+and Qwen. A diamond marks unrecognised agents. The icon follows the active
+agent CLI even when a different model generates the title. Manual names
 remain untouched.
 
-If the terminal shows missing or incorrect glyphs, place the `omarchy` font
-ahead of other fallback fonts. For Foot with a regular `foot.ini` and an
-existing `font=` line, use `./install.sh --foot` instead of `./install.sh`.
-It backs up the config, appends the fallback to the font list and validates
-the change. Restart Foot. To undo this optional change, remove the appended
-`,omarchy` from that line. Uninstalling the service leaves font settings alone.
+For Foot, run `./install.sh --foot` and reopen the terminal window. This
+backs up a regular `foot.ini` with an existing `font=` line, appends missing
+fallback fonts and validates the result. The regular installer also installs
+the icon font. Other terminals may require explicitly listing `omarchy`
+and `Herdr App Icons` as fallbacks. To undo the Foot change, remove the
+added font names from the font line. Uninstalling removes the generated
+font and leaves terminal settings alone.
 
 ## How it works
 

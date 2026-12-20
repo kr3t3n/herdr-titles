@@ -16,12 +16,12 @@ class TestTitles(unittest.TestCase):
         with patch.object(t,'context',return_value=('Chair shopping',['hi'])) as ctx, patch.object(t,'ask',return_value='Herdr tabs') as ask:
             rec=t.plan(self.tab,self.pane,None,['fake'])
             self.tab['label']=rec['label']
-            self.assertEqual(rec['label'],'\ue905 Chair shopping')
+            self.assertEqual(rec['label'],'\uf8b2\uf8b3 Chair shopping')
             ctx.return_value=('Chair shopping',['title']*9)
             self.assertIsNone(t.plan(self.tab,self.pane,rec,['fake']))
             ask.assert_not_called()
             ctx.return_value=('Chair shopping',['title']*10)
-            self.assertEqual(t.plan(self.tab,self.pane,rec,['fake'])['label'],'\ue905 Herdr tabs')
+            self.assertEqual(t.plan(self.tab,self.pane,rec,['fake'])['label'],'\uf8b2\uf8b3 Herdr tabs')
             ask.assert_called_once()
     def test_keep(self):
         with patch.object(t,'ask',return_value='KEEP'):
@@ -44,7 +44,7 @@ class TestTitles(unittest.TestCase):
     def test_real_command_format(self):
         with tempfile.TemporaryDirectory() as d, patch.object(t,'STATE',Path(d)/'state'), patch.object(t,'snapshot',return_value=self.data), patch.object(t,'context',return_value=('Title',[])),patch.object(t,'run') as run:
             t.tick({'checked':t.time.time(),'models':[]})
-            run.assert_called_once_with(['herdr','tab','rename','w1:tA','\ue905 Title'])
+            run.assert_called_once_with(['herdr','tab','rename','w1:tA','\uf8b2\uf8b3 Title'])
     def test_history(self):
         with tempfile.TemporaryDirectory() as d, patch.object(t,'home',return_value=Path(d)):
             for a,k,m in [('codex','session_id','text'),('claude','sessionId','display'),('grok','session_id','prompt')]:
@@ -60,7 +60,7 @@ class TestTitles(unittest.TestCase):
             self.assertEqual(t.plan(self.tab,self.pane,None,[])["label"], t.prefix("codex")+"Work")
     def test_agent_icons(self):
         for name,icon in [('Pi','\ue901'),('OpenCode','\ue902'),('Grok','\ue904'),
-                          ('Claude Code','\ue90e'),('Codex','\ue905'),('Cursor','\ue90d')]:
+                          ('Claude Code','\uf8b0\uf8b1'),('Codex','\uf8b2\uf8b3'),('Cursor','\ue90d')]:
             p=dict(agent=name,terminal_title_stripped='Topic')
             rec=t.plan(self.tab,p,None,[])
             self.assertTrue(rec['label'].startswith(icon+' '))
@@ -82,4 +82,19 @@ class TestTitles(unittest.TestCase):
         old=dict(label='Existing topic',sid='12345678',next=10,native=True)
         with patch.object(t,'context',return_value=('Existing topic',['hi'])):
             rec=t.plan(dict(self.tab,label=old['label']),self.pane,old,[])
-            self.assertEqual(rec['label'],'\ue905 Existing topic')
+            self.assertEqual(rec['label'],'\uf8b2\uf8b3 Existing topic')
+    def test_replace_old_brand_glyphs(self):
+        for agent,prior,mark in [('claude','\ue90e ','\uf8b0\uf8b1 '),('codex','\ue905 ','\uf8b2\uf8b3 ')]:
+            old=dict(label=prior+'My task',prefix=prior,agent=agent,sid='12345678',next=10,native=True)
+            pane=dict(self.pane,agent_session=dict(agent=agent,value='12345678'))
+            with patch.object(t,'context',return_value=('My task',['hello'])), patch.object(t,'ask') as ask:
+                updated=t.plan(dict(self.tab,label=old['label']),pane,old,[])
+                self.assertEqual(updated['label'],mark+'My task')
+                self.assertIsNone(t.plan(dict(self.tab,label=updated['label']),pane,updated,[]))
+                ask.assert_not_called()
+
+    def test_font_checksum_and_mapping(self):
+        import icon_font
+        self.assertEqual(icon_font.checksum(icon_font.build()),0xb1b0afba)
+        self.assertEqual(t.ICONS['claude']+t.ICONS['codex'],
+                         ''.join(chr(icon_font.FIRST+i) for i in range(4)))
